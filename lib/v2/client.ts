@@ -1,0 +1,1 @@
+export async function api<T>(action:string,body?:unknown):Promise<T>{const r=await fetch(`/api/v2/${action}/`,{method:body===undefined?'GET':'POST',headers:body===undefined?undefined:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body),cache:'no-store'});const data=await r.json();if(!r.ok)throw new Error(data.error??'暂时无法保存，请重试。');return data}

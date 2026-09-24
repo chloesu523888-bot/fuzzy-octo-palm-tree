@@ -1,0 +1,20 @@
+'use client';
+import { useState } from 'react';
+import { ArrowRight, ArrowLeft, Compass, Sparkles, Check, ShieldCheck } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { Character } from './characters/Character';
+import { World } from './characters/World';
+import { partners } from '@/data/partners';
+import type { PartnerId } from '@/lib/types';
+import { hashPin,randomId } from '@/lib/storage';
+import { localDate } from '@/lib/spacedReview';
+import { useGameStore } from '@/store/useGameStore';
+import { characterSound,initializeAudio,playSound } from '@/lib/audio';
+export function Welcome(){
+ const [step,setStep]=useState(0),[partner,setPartner]=useState<PartnerId>('lili'),[nickname,setNickname]=useState(''),[pin,setPin]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ async function start(){if(busy)return;setBusy(true);try{const salt=randomId(),id=randomId();const profile={id,nickname:nickname.trim(),pinHash:await hashPin(pin,salt),pinSalt:salt,createdAt:localDate()};sessionStorage.setItem('pika-unlocked',id);useGameStore.getState().createProfile(profile,partner);playSound('level')}catch{setError('没有保存成功，请再试一次。');setBusy(false)}}
+ return <main className="welcome"><div className="brand"><Compass/><strong>PIKA SCHOOL</strong><span>TRAIN · GROW · EXPLORE</span></div>{step===0?<><div className="welcome-copy"><span className="eyebrow"><Sparkles size={15}/> WELCOME TO PIKA SCHOOL</span><h1>小小的你，<br/>大大的冒险。</h1><p>Train your skills. Grow with your partner.<br/>Explore a bigger world.</p><button className="button primary" onClick={()=>{initializeAudio();setStep(1)}}>开启我的冒险 <ArrowRight size={20}/></button><span className="micro">START MY ADVENTURE · 8–10 岁探索家</span></div><World/></>:<motion.section key={step} initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} className={`panel onboarding-panel ${step===1?'narrow':''}`}>
+ <div className="step-dots">{[1,2,3].map(n=><i className={n<=step?'active':''} key={n}/>)}</div>
+ {step===1?<><span className="eyebrow">YOUR ADVENTURE PASSPORT</span><h1>我们怎么称呼你？</h1><p>取个你喜欢的昵称，再选一个本机密码。</p><form onSubmit={e=>{e.preventDefault();if(nickname.trim()&&/^\d{4}$/.test(pin))setStep(2)}}><label className="field">昵称 Nickname<input required autoComplete="off" maxLength={16} placeholder="例如：Iris" value={nickname} onChange={e=>setNickname(e.target.value)}/></label><label className="field">4 位本机 PIN<input required type="password" inputMode="numeric" autoComplete="new-password" pattern="[0-9]{4}" maxLength={4} placeholder="四个数字" value={pin} onChange={e=>setPin(e.target.value.replace(/\D/g,''))}/></label><p className="helper"><ShieldCheck size={16}/> 用昵称就好。PIN 只在这台设备上使用。</p><button className="button primary full" type="submit" disabled={!nickname.trim()||pin.length!==4}>认识我的伙伴 <ArrowRight size={18}/></button></form></>:step===2?<><span className="eyebrow">CHOOSE YOUR PARTNER</span><h1>谁和你一起出发？</h1><p>六种性格，一样的冒险。伙伴选择不会影响你的能力。</p><div className="partner-grid">{partners.map(p=><motion.button whileTap={{scale:.97}} className={`partner-card ${partner===p.id?'selected':''}`} key={p.id} onClick={()=>{setPartner(p.id);characterSound(p.id)}} aria-pressed={partner===p.id}><span className="selection-mark">{partner===p.id&&<Check size={16}/>}</span><Character id={p.id}/><strong>{p.name}</strong><span>{p.personality}</span></motion.button>)}</div><div className="button-row"><button className="button" onClick={()=>setStep(1)}><ArrowLeft size={18}/> 返回</button><button className="button primary" onClick={()=>{setStep(3);characterSound(partner,true)}}>就是 {partner.toUpperCase()}！ <ArrowRight size={18}/></button></div></>:<div className="center"><span className="eyebrow center">A NEW FRIEND. A NEW ADVENTURE.</span><Character id={partner} celebrate className="welcome-partner"/><h1>{nickname}，一起出发吧！</h1><p>{partners.find(p=>p.id===partner)?.greeting}</p><button className="button primary" onClick={start} disabled={busy}>{busy?'准备背包中…':'进入我的小世界'}<ArrowRight size={18}/></button>{error&&<p role="alert">{error}</p>}</div>}
+ </motion.section>}</main>
+}

@@ -1,0 +1,3 @@
+import {Leaf,Orbit,Heart,Lightbulb,Globe,Clock,Palette,Sparkles,Bird} from 'lucide-react';
+const icons={ANIMALS:Bird,SPACE:Orbit,NATURE:Leaf,HUMAN:Heart,WORLD:Globe,INVENTIONS:Lightbulb,HISTORY:Clock,ART:Palette,'BIG QUESTIONS':Sparkles};
+export function WonderArt({category}:{category:string}){const Icon=icons[category as keyof typeof icons]??Sparkles;return <div className={`wonder-art cat-${category.toLowerCase().replace(/ /g,'-')}`} aria-hidden="true"><span className="art-orbit"/><span className="art-spark s1">✧</span><span className="art-spark s2">✧</span><Icon strokeWidth={1.4}/><span className="art-dot"/></div>}

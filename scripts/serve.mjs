@@ -1,0 +1,5 @@
+import http from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {join,resolve,extname} from 'node:path';
+const root=resolve('out'),port=Number(process.env.PORT||3001);const mime={'.html':'text/html; charset=utf-8','.js':'application/javascript','.css':'text/css','.json':'application/json','.webmanifest':'application/manifest+json','.svg':'image/svg+xml','.png':'image/png','.txt':'text/plain'};
+http.createServer(async(req,res)=>{try{const url=new URL(req.url,'http://localhost');let file=resolve(join(root,decodeURIComponent(url.pathname)));if(!file.startsWith(root+'/')&&file!==root)throw new Error('path');const info=await stat(file);if(info.isDirectory())file=join(file,'index.html');const body=await readFile(file);res.setHeader('Content-Type',mime[extname(file)]||'application/octet-stream');res.setHeader('Cache-Control',file.endsWith('sw.js')?'no-cache':'public, max-age=0');res.end(body)}catch{res.writeHead(404);res.end('Not found')}}).listen(port,'0.0.0.0',()=>console.log(`Pika School production: http://localhost:${port}`));

@@ -1,0 +1,25 @@
+'use client';
+// Original quiet Web Audio placeholders. Replace these slots with licensed files later.
+export const audioSlots:{clearing:string|null;home:string|null;training:string|null}={clearing:null,home:null,training:null};
+type Scene=keyof typeof audioSlots;
+type Preferences={music:number;sfx:number;mute:boolean};
+let context:AudioContext|null=null,master:GainNode|null=null,sfxBus:GainNode|null=null,timer:ReturnType<typeof setInterval>|null=null;
+let scene:Scene='clearing',preferences:Preferences={music:.12,sfx:.4,mute:false},step=0;
+function tone(frequency:number,start:number,length:number,gain:number,destination:AudioNode){if(!context)return;const oscillator=context.createOscillator(),envelope=context.createGain();oscillator.type='sine';oscillator.frequency.value=frequency;envelope.gain.setValueAtTime(0,start);envelope.gain.linearRampToValueAtTime(gain,start+.08);envelope.gain.exponentialRampToValueAtTime(.0001,start+length);oscillator.connect(envelope);envelope.connect(destination);oscillator.start(start);oscillator.stop(start+length+.1);oscillator.onended=()=>{oscillator.disconnect();envelope.disconnect()};}
+function phrase(){if(!context||!master||context.state!=='running'||document.hidden||preferences.mute||preferences.music===0)return;const scales={clearing:[261.63,392,493.88,587.33],home:[220,329.63,440,523.25],training:[196,293.66,392,440]};const f=scales[scene][step++%4];tone(f,context.currentTime,4,.09,master);tone(f/2,context.currentTime+.35,4.5,.055,master);}
+export function enableV2Audio(){if(typeof window==='undefined')return;try{if(!context){context=new AudioContext();master=context.createGain();master.gain.value=0;master.connect(context.destination);sfxBus=context.createGain();sfxBus.gain.value=0;sfxBus.connect(context.destination)}void context.resume().then(()=>{apply();if(!timer){phrase();timer=setInterval(phrase,6500)}}).catch(()=>{})}catch{/* Learning remains usable without browser audio. */}}
+function apply(){if(!context||!master)return;if(sfxBus)sfxBus.gain.setTargetAtTime(preferences.mute?0:preferences.sfx,context.currentTime,.025);master.gain.cancelScheduledValues(context.currentTime);master.gain.setTargetAtTime(preferences.mute?0:preferences.music,context.currentTime,.5)}
+export function setAudioPreferences(p:Preferences){preferences=p;apply();if(p.mute&&typeof window!=='undefined')window.speechSynthesis?.cancel()}
+export function setAudioScene(next:Scene){if(scene!==next){scene=next;step=0;apply()}}
+export type CreatureEvent='greeting'|'pat'|'feed'|'discovery'|'completion'|'surprise'|'idle';
+let lastCall=0;
+export function creatureCall(id:'star'|'root'|'flame',event:CreatureEvent='greeting'){
+ if(!context||!sfxBus||preferences.mute||preferences.sfx===0||context.state!=='running'||document.hidden)return;
+ const gap=event==='idle'?25000:1800;if(Date.now()-lastCall<gap)return;lastCall=Date.now();
+ const profiles={star:{base:760,end:1320,type:'sine' as OscillatorType},root:{base:245,end:330,type:'triangle' as OscillatorType},flame:{base:390,end:920,type:'sine' as OscillatorType}};
+ const p=profiles[id],now=context.currentTime,events={greeting:[0,.2],pat:[0],feed:[0,.16,.37],discovery:[0,.12,.28],completion:[0,.18,.38],surprise:[0,.11],idle:[0]};
+ events[event].forEach((offset,i)=>{const o=context!.createOscillator(),g=context!.createGain(),v=context!.createOscillator(),vg=context!.createGain();const start=now+offset,length=id==='root'?.28:.19;o.type=p.type;o.frequency.setValueAtTime(p.base*(1+i*.08),start);o.frequency.exponentialRampToValueAtTime(p.end*(event==='pat'?.85:1),start+length*.65);o.frequency.exponentialRampToValueAtTime(p.base*.9,start+length);v.frequency.value=id==='star'?26:id==='root'?12:34;vg.gain.value=id==='star'?32:15;v.connect(vg);vg.connect(o.frequency);g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.065,start+.015);g.gain.exponentialRampToValueAtTime(.0001,start+length+.1);o.connect(g);g.connect(sfxBus!);o.start(start);v.start(start);o.stop(start+length+.11);v.stop(start+length+.11);o.onended=()=>{o.disconnect();g.disconnect();v.disconnect();vg.disconnect()};});
+ if(id==='root'||id==='flame'){const length=.18,buffer=context.createBuffer(1,context.sampleRate*length,context.sampleRate),data=buffer.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=(Math.random()*2-1)*(id==='flame'?(i%180<15?1:.05):.18);const source=context.createBufferSource(),filter=context.createBiquadFilter(),g=context.createGain();source.buffer=buffer;filter.type='bandpass';filter.frequency.value=id==='root'?430:2100;g.gain.setValueAtTime(.032,now);g.gain.exponentialRampToValueAtTime(.0001,now+length);source.connect(filter);filter.connect(g);g.connect(sfxBus);source.start(now);source.onended=()=>{source.disconnect();filter.disconnect();g.disconnect()};}
+}
+export function partnerCue(id:'star'|'root'|'flame',event:'hello'|'hatch'|'learning'='hello'){creatureCall(id,event==='hatch'?'surprise':event==='learning'?'discovery':'greeting')}
+export function stopV2Audio(){if(timer)clearInterval(timer);timer=null;if(context)void context.close().catch(()=>{});context=null;master=null;sfxBus=null;lastCall=0;}

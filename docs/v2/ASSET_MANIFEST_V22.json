@@ -1,0 +1,62 @@
+[
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/STAR/egg.png",
+    "destination": "public/v2/partners/star/egg.png",
+    "sha256": "4024d47d3b26c16fbf046769d25d20d46c95fc0740462ddd9e6b31536f9d39c1"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/STAR/web-hero.png",
+    "destination": "public/v2/partners/star/web-hero.png",
+    "sha256": "3be9e83781fecb23532e3ca4e1792d8d2c0c5dd41ccba573947f49b992ce2e39"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/STAR/lv2-web-hero.png",
+    "destination": "public/v2/partners/star/lv2-web-hero.png",
+    "sha256": "faceb3d5e4cce1ab04cf9c692a46d8507912e9a324475d5fc432c0a59f631ec1"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/STAR/character-spec.md",
+    "destination": "public/v2/partners/star/character-spec.md",
+    "sha256": "46a4e4dfe40279383bcc81f30dc145551ce01c1fbc907ef3409a77f307f30631"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/ROOT/ROOT/ROOT_egg_transparent.png",
+    "destination": "public/v2/partners/root/egg.png",
+    "sha256": "35f981f80d661feb0a9064bbe6ad1a38de9247869727b623619a486f8ca6c60f"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/ROOT/ROOT/web-hero.png",
+    "destination": "public/v2/partners/root/web-hero.png",
+    "sha256": "ecf08d93e9dbe9919b124f21b1d4d0e57f9d2c861e82c96c75e2c814ac7ff098"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/ROOT/ROOT/lv2-web-hero.png",
+    "destination": "public/v2/partners/root/lv2-web-hero.png",
+    "sha256": "a68f07d2e2c8db8b9d3c9239f22dff44fc659f56bbf94b348b8ac54b0ebd80e7"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/ROOT/ROOT/character-spec.md",
+    "destination": "public/v2/partners/root/character-spec.md",
+    "sha256": "a7b7c7528d20249834cfd3fc4debe5f2ca4e12ffe19866bd11832dad2a03291e"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/FLAME/FLAME/FLAME_egg_transparent.png",
+    "destination": "public/v2/partners/flame/egg.png",
+    "sha256": "49371a349fa076cf15fc6e5def87d4440f69d57415211d92df48d94fa2604cfa"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/FLAME/FLAME/web-hero.png",
+    "destination": "public/v2/partners/flame/web-hero.png",
+    "sha256": "7776fd39c0b69ac6c609dce904f37a4898d2629cfe49292dc807870bab974d11"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/FLAME/FLAME/lv2-web-hero.png",
+    "destination": "public/v2/partners/flame/lv2-web-hero.png",
+    "sha256": "0f9c4dc3cddb4c34cd1fad44d5894be85bc99c2061e52c406d08bafd95dc9314"
+  },
+  {
+    "source": "/Users/shizhonghuomengzhongshen/Desktop/CHLOE-SU-SCHOOL-V2/01_CHARACTERS/FLAME/FLAME/character-spec.md",
+    "destination": "public/v2/partners/flame/character-spec.md",
+    "sha256": "6f93cc9f3e4ab790194507bc45d8f80a2dddd3615eec0b93e34214c5fc3cd8e8"
+  }
+]

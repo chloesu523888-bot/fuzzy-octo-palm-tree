@@ -1,0 +1,36 @@
+node_modules/
+.next/
+.next-dev/
+out/
+.env*
+!.env.example
+.sites-runtime/
+test-results/
+playwright-report/
+*.tsbuildinfo
+.DS_Store
+
+.tools/
+
+.data/
+
+# Build outputs and local caches
+dist/
+build/
+.cache/
+.parcel-cache/
+.turbo/
+.npm/
+.eslintcache
+.stylelintcache
+coverage/
+tmp/
+temp/
+*.log
+*.log.*
+*.tmp
+*.swp
+*.swo
+
+# Local hosting/session metadata
+.openai/

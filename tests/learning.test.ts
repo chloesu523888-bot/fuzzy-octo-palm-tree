@@ -1,0 +1,30 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {initialProgress,updateReview,addDays,weekStart,selectDailyWords,localDate} from '../lib/spacedReview';
+import {englishWords} from '../data/englishWords';
+import {chineseWords} from '../data/chineseWords';
+import {wonders} from '../data/wonders';
+import {journalPrompts} from '../data/journalPrompts';
+import {jokes} from '../data/jokes';
+import {pinyinItems} from '../data/pinyin';
+import {makeWordSession} from '../lib/sessions';
+import {makeMathSession,checkMath,generateDetective} from '../lib/mathsGenerator';
+import type {WordProgress} from '../lib/types';
+
+test('an error goes to next-day retest; three genuinely delayed independent recalls master the word',()=>{
+ let r=updateReview(undefined,'incorrect','2026-09-20');assert.equal(r.progress.nextReview,'2026-09-21');assert.equal(r.progress.status,'RETEST');
+ r=updateReview(r.progress,'independent','2026-09-20');assert.equal(r.delayed,false);assert.equal(r.progress.delayedStreak,0);
+ r=updateReview(r.progress,'independent','2026-09-21');assert.equal(r.delayed,true);assert.equal(r.progress.nextReview,'2026-09-23');assert.equal(r.progress.delayedStreak,1);
+ r=updateReview(r.progress,'independent','2026-09-22');assert.equal(r.delayed,false);assert.equal(r.progress.delayedStreak,1);
+ r=updateReview(r.progress,'independent','2026-09-23');assert.equal(r.progress.nextReview,'2026-09-27');assert.equal(r.progress.delayedStreak,2);
+ r=updateReview(r.progress,'independent','2026-09-27');assert.equal(r.mastered,true);assert.equal(r.progress.status,'MASTERED');assert.equal(r.progress.nextReview,'2026-10-11');
+});
+test('recognition and prompted work never advance delayed independent mastery',()=>{const p={...initialProgress,status:'RETEST' as const,lastSeen:'2026-09-20',nextReview:'2026-09-21',delayedStreak:2};for(const [result,retrieval] of [['prompted',true],['independent',false]] as const){const r=updateReview(p,result,'2026-09-21',retrieval);assert.notEqual(r.progress.status,'MASTERED');assert.equal(r.delayed,false);assert.equal(r.progress.nextReview,'2026-09-22');assert.equal(r.progress.promptedCorrect,1)}});
+test('wrong surprise check returns a mastered word to next-day retrieval',()=>{const r=updateReview({...initialProgress,status:'MASTERED',delayedStreak:3},'incorrect','2026-09-21');assert.equal(r.progress.status,'RETEST');assert.equal(r.progress.nextReview,'2026-09-22');assert.equal(r.progress.delayedStreak,0)});
+test('calendar day and Monday boundaries work across months and years',()=>{assert.equal(addDays('2026-12-31',1),'2027-01-01');assert.equal(addDays('2028-02-28',1),'2028-02-29');assert.equal(weekStart('2026-09-20'),'2026-09-14');assert.equal(weekStart('2026-09-21'),'2026-09-21')});
+test('daily selection prioritizes overdue words and contains no duplicate ids',()=>{const progress:Record<string,WordProgress>={};englishWords.slice(0,6).forEach((w,i)=>progress[w.id]={...initialProgress,status:'RETEST',lastSeen:'2026-09-10',nextReview:`2026-09-${String(11+i).padStart(2,'0')}`});for(const w of englishWords.slice(6,12))progress[w.id]={...initialProgress,status:'TRAINING'};const pool=selectDailyWords(englishWords,progress,10,'2026-09-21',()=>.5);assert.equal(pool.length,10);assert.equal(new Set(pool.map(w=>w.id)).size,10);assert.equal(pool.slice(0,5).filter(w=>progress[w.id]?.status==='RETEST').length,5)});
+test('each core language session includes two unprompted whole-word handwriting tasks',()=>{for(const subject of ['english','chinese'] as const){for(let i=0;i<30;i++){const tasks=makeWordSession(subject,{});assert.ok(tasks.length>=4&&tasks.length<=6);assert.equal(tasks.filter(t=>t.mode==='write').length,2);assert.equal(new Set(tasks.map(t=>t.word.id)).size,tasks.length)}}});
+test('boss sessions contain only due RETEST words',()=>{const today=localDate();const progress={[englishWords[0].id]:{...initialProgress,status:'RETEST' as const,nextReview:today},[englishWords[1].id]:{...initialProgress,status:'MASTERED' as const,nextReview:today},[englishWords[2].id]:{...initialProgress,status:'RETEST' as const,nextReview:addDays(today,1)}};const tasks=makeWordSession('english',progress,'boss');assert.deepEqual(tasks.map(t=>t.word.id),[englishWords[0].id])});
+test('all supplied seed content is included once',()=>{assert.equal(englishWords.length,45);assert.equal(chineseWords.length,49);assert.equal(wonders.length,28);assert.equal(journalPrompts.length,18);assert.equal(jokes.length,12);assert.equal(pinyinItems.length,25);for(const data of [englishWords,chineseWords,wonders,pinyinItems])assert.equal(new Set(data.map(x=>x.id)).size,data.length);assert.ok(wonders.every(w=>w.answer&&w.followUp))});
+test('finite maths rounds produce unique valid questions in range',()=>{for(const area of ['quick','place'] as const){for(let i=0;i<50;i++){const qs=makeMathSession(area);assert.equal(qs.length,6);assert.equal(new Set(qs.map(q=>q.id)).size,6);for(const q of qs){assert.ok(checkMath(q,q.answer),q.prompt);if(q.skill==='division')assert.equal(Number(q.answer)%1,0);if(q.skill==='numberLine'||q.skill==='placeValue')assert.ok(Number(q.answer)>=0&&Number(q.answer)<=10000)}}}});
+test('reasoning puzzle accepts multiple correct answers and rejects tempting invalid answers',()=>{const q=generateDetective(1);for(const answer of ['3476','3485','3494','3539','3548'])assert.equal(checkMath(q,answer),true,answer);for(const answer of ['3450','3550','3475','2348','3e3','3476.0',''])assert.equal(checkMath(q,answer),false,answer)});
